@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토익 LC 받아쓰기 v2.7</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/lc.css">
+</head>
+<body>
+<header>
+<h1>토익 LC 받아쓰기 <small id="ver">v2.7</small></h1>
+<select id="model" aria-label="정확도">
+<option value="tiny.en">빠름 (tiny)</option>
+<option value="base.en" selected>보통 (base)</option>
+<option value="small.en">정확 (small, 용량 큼)</option>
+</select>
+<button class="btn" id="pick">음성 파일 선택</button>
+<div style="position:relative;display:inline-block">
+<button class="btn" id="saveMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" title="스크립트 저장 / 불러오기">💾 저장/불러오기 ▾</button>
+<div id="saveMenu" role="menu" style="display:none;position:fixed;z-index:3000;min-width:190px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:6px;box-shadow:0 6px 22px rgba(0,0,0,.18);flex-direction:column;gap:2px">
+<div class="mh">내 기기</div>
+<button class="mi" id="jsave" role="menuitem" title="변환된 스크립트를 내 기기에 JSON 파일로 저장해요">💾 로컬 저장</button>
+<button class="mi" id="jload" role="menuitem" title="내 기기에 저장해 둔 JSON 스크립트를 불러와요">📂 로컬 불러오기</button>
+<div style="border-top:1px solid var(--line);margin:4px 0 2px"></div>
+<div class="mh">클라우드</div>
+<button class="mi" id="cup" role="menuitem" title="클라우드 폴더를 열어 이 스크립트를 올려요">☁️ 클라우드 저장</button>
+<button class="mi" id="cdn" role="menuitem" title="클라우드 폴더를 열어 파일을 골라 불러와요">☁️ 클라우드 불러오기</button>
+</div>
+</div>
+<input type="file" id="jfile" accept=".json,application/json" hidden>
+<button class="pill q" id="pq" title="빠른 번역기 (드래그한 글자가 있으면 바로 번역)">🌐 빠른 번역기</button>
+<button class="pill" id="ph">단어 클릭 해석 ON</button>
+<button class="pill" id="pd">드래그 문장 해석 ON</button>
+<button class="btn" id="stop" style="display:none">변환 중단</button>
+<input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden>
+<div id="status"></div>
+<div id="bar"><i></i></div>
+</header>
+<main id="main">
+<div id="drop">
+<h2>LC 음성 파일을 놓아 주세요</h2>
+<p>mp3, m4a, wav 파일을 끌어다 놓거나 아래 버튼으로 고르면<br>영어 스크립트로 바꿔 줘요. 단어를 누르면 그 단어부터 재생돼요.<br>단어를 누르면 뜻이, 문장을 드래그하면 해석이 나와요.</p>
+<button class="btn main" id="pick2">음성 파일 선택</button>
+<p>변환은 이 브라우저 안에서 이뤄져서 음성 파일이 밖으로 나가지 않아요.<br>처음 한 번은 변환 모델을 내려받느라 시간이 걸려요.</p>
+</div>
+<div id="script" aria-live="polite"></div>
+</main>
+<footer>
+<div class="wv"><canvas id="wave" aria-label="재생 위치"></canvas><div id="zoom"><button id="zo" aria-label="파형 축소">−</button><button id="zi" aria-label="파형 확대">+</button></div></div>
+<div class="ctl">
+<button id="rate" aria-label="재생 속도">1x</button>
+<button id="back" aria-label="5초 뒤로"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16" font-size="7" text-anchor="middle" font-weight="700" fill="#fff">5</text></svg></button>
+<button id="play" aria-label="재생/일시정지"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+<button id="fwd" aria-label="5초 앞으로"><svg viewBox="0 0 24 24"><g transform="translate(24,0) scale(-1,1)"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></g><text x="12" y="16" font-size="7" text-anchor="middle" font-weight="700" fill="#fff">5</text></svg></button>
+<span id="clock">00:00 / 00:00</span>
+</div>
+</footer>
+<div class="hover-trans-tooltip" id="tip"></div>
+<div class="drag-trans-popup" id="pop">
+<div class="drag-trans-header"><span>🌐 선택 구간 자동 해석</span><div style="display:flex;gap:4px"><button type="button" id="popVocab" title="단어 오답노트에 추가">📚 오답노트</button><button type="button" id="popSpeak">🔊 듣기</button><button type="button" id="popClose">✕</button></div></div>
+<div class="drag-trans-src" id="popSrc"></div>
+<div class="drag-trans-ko" id="popKo"></div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script>
+(function(){
+var b=document.getElementById('saveMenuBtn'), m=document.getElementById('saveMenu');
+function close(){m.classList.remove('open');m.style.display='none';b.setAttribute('aria-expanded','false')}
+function open(){
+m.style.display='flex';m.classList.add('open');b.setAttribute('aria-expanded','true');
+var r=b.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+var left=Math.min(Math.max(8,r.left),window.innerWidth-w-8);
+var top=r.bottom+6; if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-6);
+m.style.left=left+'px';m.style.top=top+'px';
+}
+b.addEventListener('click',function(e){e.stopPropagation();m.classList.contains('open')?close():open()});
+m.addEventListener('click',function(){setTimeout(close,0)});
+document.addEventListener('click',function(e){if(m.classList.contains('open')&&!m.contains(e.target))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.addEventListener('resize',close);
+})();
+</script>
+<script src="js/translate.js"></script>
+<script type="module" src="js/lc.js"></script>
+</body>
+</html>
