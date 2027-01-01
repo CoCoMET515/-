@@ -2757,7 +2757,7 @@ const sum = document.getElementById("deckBoxSummary");
 const title = document.getElementById("deckBoxToggle");
 if (!body) return;
 body.style.display = collapsed ? "none" : "";
-if (arrow) arrow.textContent = collapsed ? "▼ 펼치기" : "▲ 접기";
+if (arrow) arrow.innerHTML = (collapsed ? "▼" : "▲") + '<span class="deck-arrow-word"> ' + (collapsed ? "펼치기" : "접기") + "</span>";
 if (sum) sum.style.display = collapsed ? "inline" : "none";
 document.getElementById("deckBoxLabel").style.display = collapsed ? "none" : "";
 if (title) title.style.marginBottom = collapsed ? "0" : "";

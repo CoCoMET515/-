@@ -1,7 +1,7 @@
 /* 오프라인 지원.
    온라인이면 항상 서버의 최신 파일을 쓰고, 연결이 안 되면 기기에 저장해 둔 파일을 씁니다.
    단어장·오답노트 데이터는 localStorage에 있으며 여기서 건드리지 않습니다. */
-const CACHE = "eng-app-v36.0";
+const CACHE = "eng-app-v36.1";
 const FILES = [
   "./", "index.html", "vocab.html", "lc.html", "manifest.webmanifest",
   "css/theme.css", "css/app.css", "css/tailwind.css", "css/shell.css", "css/vocab.css", "css/lc.css",

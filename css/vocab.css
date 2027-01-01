@@ -660,6 +660,11 @@ font-size: 13px;
 .step-btn { height: 96px; padding: 11px 10px; font-size: 16px; }
 .step-btn.next { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-dark); }
 html.fs-mobile #deckBoxToggle { padding-right: 80px; }
+/* 단어장 제목 줄은 항상 한 줄: 이름이 길면 이름만 … 로 줄이고 번호는 그대로 둡니다. */
+.deck-head { display: flex; align-items: baseline; flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+#deckBoxSummary { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#deckBoxLabel, #quizInfoLabel, #deckBoxArrow { flex: none; }
+html.fs-mobile .deck-arrow-word { display: none; }
 #quizSaveBtn.is-saved { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
 button:focus-visible, select:focus-visible, .text-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 640px) {
